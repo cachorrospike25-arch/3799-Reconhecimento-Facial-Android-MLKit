@@ -12,6 +12,7 @@ data class CameraUiState(
     val leftEye: PointF? = null,
     val nose: PointF? = null,
     val mouth: PointF? = null,
+    val mouthOpenRatio: Float? = null,
     val rotY: Float = 0f,
     val rotZ: Float = 0f,
     val rotX: Float = 0f

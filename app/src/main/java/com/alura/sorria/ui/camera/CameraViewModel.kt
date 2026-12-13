@@ -2,6 +2,7 @@ package com.alura.sorria.ui.camera
 
 import android.graphics.PointF
 import android.graphics.Rect
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +17,17 @@ class CameraViewModel @Inject constructor(
         CameraUiState("Dimensões rosto")
     )
     var uiState = _uiState.asStateFlow()
+
+    private val mouthOpenDetector = MouthOpenDetector()
+
+    /**
+     * Guarda a abertura da boca do frame atual e diz se a ação de "abrir a boca"
+     * deve ser disparada agora. Recebe null quando não há rosto no frame.
+     */
+    fun onMouthOpenRatio(ratio: Float?): Boolean {
+        _uiState.update { it.copy(mouthOpenRatio = ratio) }
+        return mouthOpenDetector.update(ratio, SystemClock.elapsedRealtime())
+    }
 
     fun setFaceDimensions(faceDimensions: Rect) {
         _uiState.update {

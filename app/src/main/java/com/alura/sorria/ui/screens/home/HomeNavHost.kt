@@ -117,7 +117,8 @@ fun HomeNavHost(
                 modifier = Modifier
                     .alpha(if (state.showCameraPreview) 1f else 0f)
             ) {
-                AnalyzeScreen()
+                // Abrir a boca ativa a navegação por voz
+                AnalyzeScreen(onMouthOpen = { homeViewModel.startListening() })
             }
         }
     }

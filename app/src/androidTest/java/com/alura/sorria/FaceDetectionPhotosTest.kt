@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.alura.sorria.ui.camera.createFaceDetector
+import com.alura.sorria.ui.camera.mouthOpenRatio
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.Face
 import org.junit.Assert.assertTrue
@@ -40,10 +41,12 @@ class FaceDetectionPhotosTest {
                     Log.i(
                         TAG,
                         "$name rosto#$i pose=${pose(face.headEulerAngleY)} " +
-                            "rotY=%.1f rotZ=%.1f rotX=%.1f sorriso=%s olhoEsq=%s olhoDir=%s caixa=%s".format(
+                            "rotY=%.1f rotZ=%.1f rotX=%.1f sorriso=%s olhoEsq=%s olhoDir=%s boca=%s caixa=%s".format(
                                 face.headEulerAngleY, face.headEulerAngleZ, face.headEulerAngleX,
                                 face.smilingProbability, face.leftEyeOpenProbability,
-                                face.rightEyeOpenProbability, face.boundingBox
+                                face.rightEyeOpenProbability,
+                                face.mouthOpenRatio()?.let { "%.2f".format(it) },
+                                face.boundingBox
                             )
                     )
                 }

@@ -23,7 +23,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun AnalyzeScreen() {
+fun AnalyzeScreen(
+    onMouthOpen: () -> Unit = {}
+) {
     Box(
         modifier = Modifier
             .alpha(0.8f)
@@ -36,7 +38,7 @@ fun AnalyzeScreen() {
         var permissionGranted by remember { mutableStateOf(permissionUtils.allCameraPermissionsGranted()) }
 
         if (permissionGranted) {
-            CameraScreen()
+            CameraScreen(onMouthOpen = onMouthOpen)
         } else {
             CameraPermissionsScreen(
                 permissionGranted = false,

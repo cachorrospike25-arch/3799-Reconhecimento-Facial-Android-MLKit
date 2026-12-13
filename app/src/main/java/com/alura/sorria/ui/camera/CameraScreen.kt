@@ -13,6 +13,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -30,9 +31,13 @@ import com.google.mlkit.vision.face.FaceLandmark
 
 @OptIn(ExperimentalGetImage::class)
 @Composable
-fun CameraScreen() {
+fun CameraScreen(
+    onMouthOpen: () -> Unit = {}
+) {
     val viewModel = hiltViewModel<CameraViewModel>()
     val state by viewModel.uiState.collectAsState()
+    // O analisador é criado uma vez só; assim ele sempre chama a versão mais nova do callback
+    val currentOnMouthOpen by rememberUpdatedState(onMouthOpen)
 
     val context = LocalContext.current.applicationContext
 
@@ -54,7 +59,13 @@ fun CameraScreen() {
 
             faceDetector.process(image)
                 .addOnSuccessListener { faces ->
-                    faces.firstOrNull()?.let { face -> viewModel.onFaceDetected(face) }
+                    // O maior rosto é o mais em destaque, o único que tem contornos
+                    val face = faces.maxByOrNull { it.boundingBox.width() * it.boundingBox.height() }
+                    face?.let { viewModel.onFaceDetected(it) }
+
+                    if (viewModel.onMouthOpenRatio(face?.mouthOpenRatio())) {
+                        currentOnMouthOpen()
+                    }
                 }
                 // O frame precisa ser fechado, senão o CameraX para de entregar novos frames
                 .addOnCompleteListener { imageProxy.close() }
@@ -92,6 +103,11 @@ fun CameraScreen() {
                 text = "Probabilidade de sorriso: $it",
             )
         }
+        state.mouthOpenRatio?.let {
+            TextCustom(
+                text = "Abertura da boca: ${"%.2f".format(it)}",
+            )
+        }
     }
 }
 
@@ -100,6 +116,8 @@ internal fun createFaceDetector(): FaceDetector = FaceDetection.getClient(
         .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
         .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL)
         .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
+        // Contornos dos lábios, usados para saber se a boca está aberta
+        .setContourMode(FaceDetectorOptions.CONTOUR_MODE_ALL)
         .build()
 )
 
