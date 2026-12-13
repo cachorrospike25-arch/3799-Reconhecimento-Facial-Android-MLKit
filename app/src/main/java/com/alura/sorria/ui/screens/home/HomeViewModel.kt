@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.alura.sorria.domain.PostUseCase
 import com.alura.sorria.ui.components.screenItems
 import com.alura.sorria.speechToText.SpeechToText
+import com.alura.sorria.ui.screens.liveness.LIVENESS_ROUTE
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,6 +62,11 @@ class HomeViewModel @Inject constructor(
                             )
                         }
                     }
+                }
+
+                // "prova de vida" abre a tela de prova de vida
+                if (speechState.text.lowercase(Locale.getDefault()).contains("vida")) {
+                    _uiState.update { it.copy(navigateTo = LIVENESS_ROUTE) }
                 }
             }
         }

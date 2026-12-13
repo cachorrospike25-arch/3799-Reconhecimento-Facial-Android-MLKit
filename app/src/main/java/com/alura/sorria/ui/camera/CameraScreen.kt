@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.alura.sorria.liveness.FaceFrame
 import com.alura.sorria.ui.components.TextCustom
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.Face
@@ -63,7 +64,20 @@ fun CameraScreen(
                     val face = faces.maxByOrNull { it.boundingBox.width() * it.boundingBox.height() }
                     face?.let { viewModel.onFaceDetected(it) }
 
-                    if (viewModel.onMouthOpenRatio(face?.mouthOpenRatio())) {
+                    val mouthOpenRatio = face?.mouthOpenRatio()
+                    viewModel.publishFrame(
+                        FaceFrame(
+                            timestampMillis = viewModel.now(),
+                            faceCount = faces.size,
+                            smilingProbability = face?.smilingProbability,
+                            leftEyeOpenProbability = face?.leftEyeOpenProbability,
+                            rightEyeOpenProbability = face?.rightEyeOpenProbability,
+                            headEulerAngleY = face?.headEulerAngleY ?: 0f,
+                            mouthOpenRatio = mouthOpenRatio,
+                        )
+                    )
+
+                    if (viewModel.onMouthOpenRatio(mouthOpenRatio)) {
                         currentOnMouthOpen()
                     }
                 }

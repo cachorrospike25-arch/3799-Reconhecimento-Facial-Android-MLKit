@@ -4,6 +4,8 @@ import android.graphics.PointF
 import android.graphics.Rect
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
+import com.alura.sorria.liveness.FaceFrame
+import com.alura.sorria.liveness.FaceTracker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,6 +14,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CameraViewModel @Inject constructor(
+    private val faceTracker: FaceTracker
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(
         CameraUiState("Dimensões rosto")
@@ -20,13 +23,20 @@ class CameraViewModel @Inject constructor(
 
     private val mouthOpenDetector = MouthOpenDetector()
 
+    /** Repassa o frame analisado para quem usa os dados do rosto (ex.: prova de vida). */
+    fun publishFrame(frame: FaceFrame) {
+        faceTracker.publish(frame)
+    }
+
+    fun now(): Long = SystemClock.elapsedRealtime()
+
     /**
      * Guarda a abertura da boca do frame atual e diz se a ação de "abrir a boca"
      * deve ser disparada agora. Recebe null quando não há rosto no frame.
      */
     fun onMouthOpenRatio(ratio: Float?): Boolean {
         _uiState.update { it.copy(mouthOpenRatio = ratio) }
-        return mouthOpenDetector.update(ratio, SystemClock.elapsedRealtime())
+        return mouthOpenDetector.update(ratio, now())
     }
 
     fun setFaceDimensions(faceDimensions: Rect) {

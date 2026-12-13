@@ -30,6 +30,8 @@ import com.alura.sorria.ui.components.HomeBottomBar
 import com.alura.sorria.ui.components.HomeCustomSnackBar
 import com.alura.sorria.ui.components.screenItems
 import com.alura.sorria.ui.screens.feed.ListPosts
+import com.alura.sorria.ui.screens.liveness.LIVENESS_ROUTE
+import com.alura.sorria.ui.screens.liveness.LivenessScreen
 import com.alura.sorria.ui.screens.profile.ProfileScreen
 import com.alura.sorria.ui.screens.search.SearchScreen
 import com.alura.sorria.ui.screens.video.VideosScreen
@@ -66,9 +68,11 @@ fun HomeNavHost(
         topBar = {
             Crossfade(targetState = state.navigateTo, label = "showAppBar") { route ->
                 if (route != "Vídeos") {
-                    HomeAppBar(scrollBehavior) {
-                        homeViewModel.toggleShowCameraPreview()
-                    }
+                    HomeAppBar(
+                        scrollBehavior = scrollBehavior,
+                        onChatClick = { homeViewModel.toggleShowCameraPreview() },
+                        onLivenessClick = { homeViewModel.setCurrentRoute(LIVENESS_ROUTE) }
+                    )
                 }
             }
         },
@@ -111,14 +115,21 @@ fun HomeNavHost(
                 composable(screenItems[3].first) {
                     ProfileScreen()
                 }
+
+                composable(LIVENESS_ROUTE) {
+                    LivenessScreen()
+                }
             }
 
             Box(
                 modifier = Modifier
                     .alpha(if (state.showCameraPreview) 1f else 0f)
             ) {
-                // Abrir a boca ativa a navegação por voz
-                AnalyzeScreen(onMouthOpen = { homeViewModel.startListening() })
+                // Abrir a boca ativa a navegação por voz, menos na prova de vida,
+                // em que abrir a boca é um dos gestos pedidos
+                AnalyzeScreen(onMouthOpen = {
+                    if (state.navigateTo != LIVENESS_ROUTE) homeViewModel.startListening()
+                })
             }
         }
     }

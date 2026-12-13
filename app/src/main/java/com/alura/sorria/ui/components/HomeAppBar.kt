@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Comment
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,7 +32,8 @@ import com.alura.sorria.R
 @Composable
 fun HomeAppBar(
     scrollBehavior: TopAppBarScrollBehavior,
-    onChatClick: () -> Unit
+    onChatClick: () -> Unit,
+    onLivenessClick: () -> Unit = {}
 ) {
     TopAppBar(
         title = {},
@@ -57,6 +59,17 @@ fun HomeAppBar(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Face,
+                        contentDescription = "Prova de vida",
+                        modifier = Modifier
+                            .clickable {
+                                onLivenessClick()
+                            }
+                            .size(24.dp),
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+
                     Spacer(modifier = Modifier.width(16.dp))
 
                     Icon(
