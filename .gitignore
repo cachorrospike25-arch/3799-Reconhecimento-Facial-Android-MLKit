@@ -15,3 +15,7 @@
 local.properties
 /.idea/
 /app/release/
+
+# Fotos pessoais usadas só em testes locais: nunca versionar
+/app/src/androidTest/assets/faces/*
+!/app/src/androidTest/assets/faces/.gitkeep
